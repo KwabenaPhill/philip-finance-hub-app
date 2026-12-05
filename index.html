@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Philip's Finance Hub v24.3</title>
+<title>Philip's Finance Hub v24.4</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -454,7 +454,7 @@ html body #page-money .sx > .sx-seg{display:none!important}</style>
 </div>
 <div class="app-header">
   <div class="sub">Philip's</div>
-  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v24.3</span></h1>
+  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v24.4</span></h1>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -6435,6 +6435,7 @@ setTimeout(function(){ try{ fit(document.querySelector('[id^=page-].active')); }
 @font-face{font-family:'Google Sans';font-style:normal;font-weight:600 900;font-display:swap;src:url(./fonts/google-sans-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Material Symbols Rounded';font-style:normal;font-weight:400;font-display:block;src:url(./fonts/material-symbols-rounded-subset.woff2) format('woff2')}
 html.gstyle,html.gstyle body{background:#1F1F1F!important;color:#E3E3E3!important;color-scheme:dark}
+html.gstyle:has(#page-money.active),html.gstyle body:has(#page-money.active),html.gstyle body:has(#page-money.active) .bottom-nav{background:#0A0A0A!important}
 html.gstyle body,html.gstyle body *:not(.gms){font-family:'Google Sans','Inter',Roboto,system-ui,sans-serif!important;-webkit-font-smoothing:antialiased}
 html.gstyle body *{text-shadow:none!important}
 html.gstyle input::placeholder,html.gstyle textarea::placeholder{color:#9AA0A6!important}
@@ -6481,7 +6482,9 @@ document.documentElement.classList.add('gstyle');
 try{ var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content','#1F1F1F'); var cs0=document.querySelector('meta[name="color-scheme"]'); if(cs0) cs0.setAttribute('content','only dark'); }catch(e){}
 
 var PAGE=[31,31,31], CARD=[40,42,44], INNER=[51,53,55], HIGH=[51,53,55], OUTL=[60,64,67], MIDG=[95,99,104], LINE=[48,49,52];
+var PAL0={PAGE:PAGE,CARD:CARD,INNER:INNER,LINE:LINE}, PALD={PAGE:[10,10,10],CARD:[27,28,30],INNER:[39,41,44],LINE:[44,46,50]};
 var T1=[232,232,232], T2=[200,203,206], T3=[172,176,181], DARK=[31,31,31], WHITE=[255,255,255];
+var TX0={T1:T1,T2:T2,T3:T3}, TXD={T1:[255,255,255],T2:[222,225,229],T3:[200,204,209]};
 var FAM=[ /* accent, tonal container, on-container */
   {n:'red',   a:[242,139,130], c:[140,29,24],  o:[249,222,220]},
   {n:'orange',a:[252,173,112], c:[98,51,0],    o:[255,220,190]},
@@ -6490,6 +6493,15 @@ var FAM=[ /* accent, tonal container, on-container */
   {n:'blue',  a:[138,180,248], c:[0,74,119],   o:[194,231,255]},
   {n:'purple',a:[197,138,249], c:[74,21,121],  o:[239,219,255]},
   {n:'pink',  a:[255,139,203], c:[113,40,82],  o:[255,216,236]}];
+var FAM0=FAM, FAMD=[
+  {n:'red',   a:[255,107,97],  c:[150,24,18],  o:[255,228,225]},
+  {n:'orange',a:[255,159,67],  c:[110,55,0],   o:[255,224,196]},
+  {n:'yellow',a:[255,214,10],  c:[96,72,0],    o:[255,238,170]},
+  {n:'green', a:[52,211,110],  c:[0,92,52],    o:[200,245,214]},
+  {n:'blue',  a:[77,163,255],  c:[0,62,130],   o:[214,233,255]},
+  {n:'purple',a:[191,120,255], c:[80,20,135],  o:[242,224,255]},
+  {n:'pink',  a:[255,100,180], c:[125,30,85],  o:[255,220,240]}];
+function usePal(deep){ var b=deep?PALD:PAL0, t=deep?TXD:TX0; PAGE=b.PAGE; CARD=b.CARD; INNER=b.INNER; LINE=b.LINE; T1=t.T1; T2=t.T2; T3=t.T3; FAM=deep?FAMD:FAM0; }
 function fam(h){ return h<15||h>=345?FAM[0]:h<40?FAM[1]:h<65?FAM[2]:h<170?FAM[3]:h<250?FAM[4]:h<300?FAM[5]:FAM[6]; }
 function parse(c){ var m=c&&c.match(/rgba?\(([^)]+)\)/); if(!m) return null; var p=m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; }
 function hsl(o){ var r=o.r/255,g=o.g/255,b=o.b/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0;
@@ -6550,7 +6562,9 @@ function firstColor(img){ var m=img.match(/rgba?\([^)]+\)/); return m?parse(m[0]
 var SKIP={IMG:1,CANVAS:1,VIDEO:1,IFRAME:1,SCRIPT:1,STYLE:1,BR:1,LINK:1,META:1,DEFS:1,TITLE:1};
 function paintOne(el){
   if(SKIP[el.tagName]) return;
+  if(el===document.body) return;
   if(el.closest('.bottom-nav,.g-sw')) return;
+  usePal(!!el.closest('#page-money'));
   restore(el);
   var cs=getComputedStyle(el), svg=el instanceof SVGElement;
   if(svg){
