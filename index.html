@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Philip's Finance Hub v24.8</title>
+<title>Philip's Finance Hub v24.9</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -337,7 +337,7 @@ html body #page-money .sx > .sx-seg{display:none!important}</style>
 </div>
 <div class="app-header">
   <div class="sub">Philip's</div>
-  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v24.8</span></h1>
+  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v24.9</span></h1>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -6400,7 +6400,7 @@ function neutralBox(el,w,h){ if(isPage(el,w,h)) return {v:rgb(PAGE),ctx:{t:'neut
 function mapBg(el,c,cs,w,h0){
   var h=hsl(c), a=c.a;
   if(/(^|\s)(modal-overlay|sheet-wrap)(\s|$)/.test(el.className||'')||(cs.position==='fixed'&&a<1&&cs.top==='0px'&&cs.left==='0px'&&(cs.bottom==='0px'||h0>=window.innerHeight*0.6))) return {v:'rgba(0, 0, 0, 0.7)',ctx:null};
-  var icon=w>=20&&w<=64&&h0>=20&&h0<=64&&Math.abs(w-h0)<=10&&el.tagName!=='BUTTON'&&el.tagName!=='INPUT'&&!/[A-Za-z0-9]/.test(el.textContent||'');
+  var icon=w>=20&&w<=64&&h0>=20&&h0<=64&&Math.abs(w-h0)<=10&&el.tagName!=='BUTTON'&&el.tagName!=='INPUT'&&(!/[A-Za-z0-9]/.test(el.textContent||'')||/^[A-Z]{1,3}$/.test((el.textContent||'').trim()));
   if(!sat(h)){
     if(a<0.9&&h.l<0.3) return null;
     if(a<0.9) return {v:rgb(h.l>=0.6?T1:CARD,h.l>=0.6?Math.min(a,0.07):a),ctx:null};
@@ -6465,6 +6465,10 @@ function plan(el){
   var bordOver=null;
   var icc=parse(tc0), ich=icc&&hsl(icc);
   if(/(^|\s)(sx-ic|soft-bub)(\s|$)/.test(cls)&&w<=64&&ich&&sat(ich)&&cls.indexOf('pp-logo-img')<0){ P.push(['background-color',rgb(BRIGHT[fam(ich.h).n])],['background-image','none']); ctx={t:'bright'}; bg=null; }
+  var oc0=el.getAttribute('onclick')||'';
+  if(/(^|\s)g-settle(\s|$)/.test(cls)){ P.push(['background-color','rgb(28, 22, 10)'],['background-image','none']); ctx={t:'neutral',lvl:1}; bordOver='rgba(255, 159, 67, 0.45)'; bg=null; }
+  else if(/(^|\s)g-settlebtn(\s|$)/.test(cls)){ P.push(['background-color',rgb(FAM[3].c)],['background-image','none']); ctx={t:'tonal',f:FAM[3]}; bordOver=rgb(FAM[3].c); bg=null; }
+  else if(oc0.indexOf('startInlineLog(')===0){ P.push(['background-color',rgb(INNER)],['background-image','none'],['border-style','none']); ctx={t:'neutral',lvl:2}; bordOver=rgb(INNER); bg=null; tc0='rgb(255, 255, 255)'; }
   if(/(^|\s)(pp-reset|v21-reset)(\s|$)/.test(cls)){ P.push(['background-color',rgb(CARD)],['background-image','none']); ctx={t:'neutral',lvl:1,red:true}; bordOver=rgb(LINE); bg=null; }
   if(bg&&bg.a>0.05&&!clipText){ var mb=mapBg(el,bg,cs,w,h0); if(mb){ P.push(['background-color',mb.v]); if(mb.ctx) ctx=mb.ctx; if(mb.border) bordOver=mb.border; } }
   if(el.tagName==='BUTTON'&&w>=140){
@@ -6476,6 +6480,7 @@ function plan(el){
   if(ctx) CTX.set(el,ctx);
   var myctx=ctx||ctxOf(el.parentElement);
   var fs=parseFloat(cs.fontSize), txt=null;
+  if(/(^|\s)goal-name(\s|$)/.test(cls)) tc0='rgb(255, 255, 255)';
   var tc=parse(tc0); if(tc){ var mt=mapText(tc,myctx);
     if(!myctx||myctx.t==='neutral'){
       txt=el.textContent||'';
@@ -6541,8 +6546,10 @@ function shape(root){
   var q=function(sel){ var a=[].slice.call(root.querySelectorAll(sel)); if(root.matches&&root.matches(sel)) a.unshift(root); return a; };
   cleanOptions(root);
   /* 19: card buttons behind one ⋮ */
-  q("button[onclick^=\"startInlineLog(\"]").forEach(function(lb){ var row=lb.parentElement; if(!row||row.__g) return; var bs=[].slice.call(row.children).filter(function(x){ return x!==lb&&x.tagName==='BUTTON'; }); if(bs.length<2) return;
+  q("button[onclick^=\"clearPlan(\"],button[onclick^=\"clearSavGoal(\"]").forEach(function(sb){ var card=sb.closest('.goal-card,.savings-goal-card'); if(card) card.classList.add('g-settle'); sb.classList.add('g-settlebtn'); });
+  q("button[onclick^=\"startInlineLog(\"],button[onclick^=\"clearPlan(\"],button[onclick^=\"clearSavGoal(\"]").forEach(function(lb){ var row=lb.parentElement; if(!row||row.__g) return; var bs=[].slice.call(row.children).filter(function(x){ return x!==lb&&x.tagName==='BUTTON'; }); if(bs.length<2) return;
     row.__g=1; row.classList.add('g-actrow'); bs.forEach(function(x){ x.classList.add('g-hide'); });
+    var card=row.closest('.g-settle'); if(card){ [].slice.call(card.querySelectorAll('button[onclick^="deleteSavGoal("],button[onclick^="deleteDebt("],button[onclick^="deleteBuyPlan("]')).forEach(function(d){ if(d.parentElement!==row){ d.classList.add('g-hide'); row.appendChild(d); } }); }
     var mb=document.createElement('button'); mb.className='g-more g-own'; mb.setAttribute('aria-label','More'); mb.textContent='⋮'; mb.onclick=function(ev){ ev.stopPropagation(); row.classList.toggle('g-open'); }; row.appendChild(mb); });
   /* 18: merge buttons move into a small ⋮ next to the add button */
   q("button[onclick^=\"toggleMergeMode(\"]").forEach(function(mg){ if(mg.__g||!/merge .* into one/i.test(mg.textContent||'')) return; var pg=mg.closest('.page'); if(!pg) return; var qa=pg.querySelector('.pp-qa'); if(!qa||qa.querySelector('.g-more')) return;
