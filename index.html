@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Philip's Finance Hub v25.3</title>
+<title>Philip's Finance Hub v25.4</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -337,7 +337,7 @@ html body #page-money .sx > .sx-seg{display:none!important}</style>
 </div>
 <div class="app-header">
   <div class="sub">Philip's</div>
-  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v25.3</span></h1>
+  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v25.4</span></h1>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -6561,7 +6561,7 @@ function meaning(el,t){
   var k=MEAN[lt]; if(k==='g') return rgb(FAM[3].a); if(k==='r') return rgb(FAM[0].a); if(k==='b') return rgb(blue().a);
   if(!lt&&el.parentElement){ var ptx=(el.parentElement.textContent||'').trim(); if(ptx.indexOf(t)>0) lt=ptx.slice(0,ptx.indexOf(t)).trim().toLowerCase(); }
   if(el.nextSibling&&el.nextSibling.nodeType===3&&/^\s*of\b/.test(el.nextSibling.nodeValue||'')) return rgb(FAM[3].a);
-  if(lt==='all pots') return rgb(T1);
+  if(lt==='all pots') return rgb(FAM[3].a);
   if(lt==='earned') return rgb(FAM[3].a);
   if(lt==='taken out') return rgb(FAM[0].a);
   var shx=el.closest&&el.closest('#ppSheet'), stt=shx&&shx.querySelector('.pp-sh-t');
