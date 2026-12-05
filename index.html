@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Philip's Finance Hub v24.4</title>
+<title>Philip's Finance Hub v24.5</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -454,7 +454,7 @@ html body #page-money .sx > .sx-seg{display:none!important}</style>
 </div>
 <div class="app-header">
   <div class="sub">Philip's</div>
-  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v24.4</span></h1>
+  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v24.5</span></h1>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -6434,13 +6434,13 @@ setTimeout(function(){ try{ fit(document.querySelector('[id^=page-].active')); }
 @font-face{font-family:'Google Sans';font-style:normal;font-weight:500;font-display:swap;src:url(./fonts/google-sans-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Google Sans';font-style:normal;font-weight:600 900;font-display:swap;src:url(./fonts/google-sans-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Material Symbols Rounded';font-style:normal;font-weight:400;font-display:block;src:url(./fonts/material-symbols-rounded-subset.woff2) format('woff2')}
-html.gstyle,html.gstyle body{background:#1F1F1F!important;color:#E3E3E3!important;color-scheme:dark}
+html.gstyle,html.gstyle body{background:#0A0A0A!important;color:#FFFFFF!important;color-scheme:dark}
 html.gstyle:has(#page-money.active),html.gstyle body:has(#page-money.active),html.gstyle body:has(#page-money.active) .bottom-nav{background:#0A0A0A!important}
 html.gstyle body,html.gstyle body *:not(.gms){font-family:'Google Sans','Inter',Roboto,system-ui,sans-serif!important;-webkit-font-smoothing:antialiased}
 html.gstyle body *{text-shadow:none!important}
 html.gstyle input::placeholder,html.gstyle textarea::placeholder{color:#9AA0A6!important}
 html.gstyle option{background:#2D2E31;color:#E8EAED}
-html.gstyle .bottom-nav{background:#202124!important;border-top:1px solid #303134!important;box-shadow:none!important;padding:6px 4px calc(10px + env(safe-area-inset-bottom))!important}
+html.gstyle .bottom-nav{background:#0A0A0A!important;border-top:1px solid #26282B!important;box-shadow:none!important;padding:6px 4px calc(10px + env(safe-area-inset-bottom))!important}
 html.gstyle .bottom-nav .nav-btn{color:#C4C7C5!important;font-size:12px!important;font-weight:500!important;letter-spacing:.1px!important;gap:4px!important;padding:6px 2px 4px!important}
 html.gstyle .bottom-nav .nav-btn::before{display:none!important}
 html.gstyle .bottom-nav .nav-btn.active{color:#E8EAED!important}
@@ -6479,7 +6479,7 @@ new MutationObserver(function(){ addRow(); }).observe(document.getElementById('p
 addRow();
 if(!isOn()) return;
 document.documentElement.classList.add('gstyle');
-try{ var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content','#1F1F1F'); var cs0=document.querySelector('meta[name="color-scheme"]'); if(cs0) cs0.setAttribute('content','only dark'); }catch(e){}
+try{ var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content','#0A0A0A'); var cs0=document.querySelector('meta[name="color-scheme"]'); if(cs0) cs0.setAttribute('content','only dark'); }catch(e){}
 
 var PAGE=[31,31,31], CARD=[40,42,44], INNER=[51,53,55], HIGH=[51,53,55], OUTL=[60,64,67], MIDG=[95,99,104], LINE=[48,49,52];
 var PAL0={PAGE:PAGE,CARD:CARD,INNER:INNER,LINE:LINE}, PALD={PAGE:[10,10,10],CARD:[27,28,30],INNER:[39,41,44],LINE:[44,46,50]};
@@ -6564,7 +6564,7 @@ function paintOne(el){
   if(SKIP[el.tagName]) return;
   if(el===document.body) return;
   if(el.closest('.bottom-nav,.g-sw')) return;
-  usePal(!!el.closest('#page-money'));
+  usePal(true);
   restore(el);
   var cs=getComputedStyle(el), svg=el instanceof SVGElement;
   if(svg){
@@ -6593,7 +6593,16 @@ function paintOne(el){
   ['Top','Right','Bottom','Left'].forEach(function(sd){ if(parseFloat(cs['border'+sd+'Width'])>0){ var bc=parse(cs['border'+sd+'Color']); if(bc) put(el,'border-'+sd.toLowerCase()+'-color',mapLine(bc,el)); } });
   if(parseFloat(cs.outlineWidth)>0&&cs.outlineStyle!=='none'){ var oc=parse(cs.outlineColor); if(oc) put(el,'outline-color',mapLine(oc,el)); }
   if(cs.boxShadow&&cs.boxShadow!=='none') put(el,'box-shadow','none');
-  var fw=parseInt(cs.fontWeight,10); if(fw>=600) put(el,'font-weight','500'); else if(fw<400) put(el,'font-weight','400');
+  if(el.tagName==='BUTTON'&&el.offsetWidth>=140){
+    var bt=(el.textContent||'').trim();
+    if(/(^|\s)(pp-sh-x|btn-cancel|btn-modal-cancel)(\s|$)/.test(el.className||'')||/^(cancel|close|not now|no|back)$/i.test(bt)){ put(el,'background-color','rgba(0, 0, 0, 0)'); put(el,'background-image','none'); put(el,'border','1px solid '+rgb(OUTL)); put(el,'color',rgb(T2)); CTX.set(el,{t:'neutral',lvl:1}); }
+    else if(/(^|\s)(pp-sh-go|btn-primary|btn-modal-save|btn-add-entry)(\s|$)/.test(el.className||'')){ put(el,'background-color',rgb(FAM[4].c)); put(el,'background-image','none'); put(el,'color',rgb(FAM[4].o)); CTX.set(el,{t:'tonal',f:FAM[4]}); }
+  }
+  var fw=parseInt(cs.fontWeight,10), fs=parseFloat(cs.fontSize), tx=el.childElementCount===0?(el.textContent||'').trim():'', hasD=/\d/.test(tx);
+  if(tx&&!hasD&&fs<12) put(el,'font-size','12px'); else if(tx&&!hasD&&fs<13) put(el,'font-size','13px');
+  if(tx&&!hasD&&fs>=20&&fw>=500) put(el,'font-weight','400');
+  else if(tx&&!hasD&&fs<14.5&&fw>=500&&el.tagName!=='BUTTON'&&!el.closest('button')) put(el,'font-weight','400');
+  else if(fw>=600) put(el,'font-weight','500'); else if(fw<400) put(el,'font-weight','400');
 }
 function paintTree(root){
   if(!root||root.nodeType!==1||!document.documentElement.contains(root)) return;
