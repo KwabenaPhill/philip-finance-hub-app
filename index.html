@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Philip's Finance Hub v25.6</title>
+<title>Philip's Finance Hub v25.7</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -337,7 +337,7 @@ html body #page-money .sx > .sx-seg{display:none!important}</style>
 </div>
 <div class="app-header">
   <div class="sub">Philip's</div>
-  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v25.6</span></h1>
+  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v25.7</span></h1>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -6437,6 +6437,7 @@ html.gstyle body .pp-qa .pp-q.g-s2>span.g-s2ch svg{width:18px!important;height:1
 html.gstyle body .v21-b2 button.g-own{background:#1F2123!important;background-image:none!important;border:1px solid #2A2C2F!important;color:#F1F3F4!important;box-shadow:none!important}
 html.gstyle [id^=page-] .pp-q.g-s2 .g-s2ic svg,html.gstyle [id^=page-] .pp-q.g-s2 .g-s2ic svg *,html.gstyle #page-money .pp-q.g-s2 .g-s2ic svg,html.gstyle #page-money .pp-q.g-s2 .g-s2ic svg *{stroke:#A8C7FA!important;color:#A8C7FA!important;fill:none!important}
 html.gstyle [id^=page-] .pp-q.g-s2 .g-s2ch svg,html.gstyle [id^=page-] .pp-q.g-s2 .g-s2ch svg *,html.gstyle #page-money .pp-q.g-s2 .g-s2ch svg,html.gstyle #page-money .pp-q.g-s2 .g-s2ch svg *{stroke:#9AA0A6!important;color:#9AA0A6!important;fill:none!important}
+html.gstyle #page-budget .pp-qa.g-movedqa{margin:12px 0 14px!important}
 html.gstyle .g-sprev{display:flex;gap:6px;margin:0 0 10px}
 html.gstyle .g-sprev:empty{display:none}
 html.gstyle .g-sprev>div{flex:1;min-width:0;background:#1F2123;border:1px solid #2A2C2F;border-radius:12px;padding:7px 9px}
@@ -6741,6 +6742,10 @@ function shape(root){
     dbs[0].removeAttribute('style'); dbs[0].className='g-mrow g-own'; dbs[0].innerHTML='<svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg>Close (pause it)';
     dbs[1].removeAttribute('style'); dbs[1].className='g-mrow g-own red'; dbs[1].innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Delete permanently'; [dbs[0],dbs[1]].forEach(function(x){ x.style.setProperty('background','transparent','important'); x.style.setProperty('border','none','important'); }); } }
   var tst=document.getElementById('toast'); if(tst&&!tst.classList.contains('g-own')) tst.classList.add('g-own');
+  (function(){ var pg=document.getElementById('page-budget'); if(!pg) return; var nw=pg.querySelector('.pp-new'), qa=nw&&nw.querySelector(':scope > .pp-qa'); if(!qa) return;
+    var nav=[].slice.call(pg.querySelectorAll('.sx-card')).filter(function(e){ return /Prev/.test(e.textContent||'')&&/Next/.test(e.textContent||'')&&e.offsetHeight<100; })[0]; if(!nav) return;
+    [].slice.call(pg.querySelectorAll('.pp-qa.g-movedqa')).forEach(function(o){ if(o!==qa) o.remove(); });
+    qa.classList.add('g-movedqa'); nav.parentElement.insertBefore(qa,nav.nextSibling); })();
   q('.pp-qa .pp-q').forEach(function(b){ if(b.classList.contains('g-s2')||b.classList.contains('g-wnbtn')||b.closest('#page-wn')) return;
     var lab=(b.textContent||'').trim(); if(!lab) return; var sv=b.querySelector('svg');
     var icn=document.createElement('span'); icn.className='g-s2ic'; if(sv){ var cl=sv.cloneNode(true); cl.removeAttribute('style'); cl.removeAttribute('class'); [].slice.call(cl.querySelectorAll('*')).forEach(function(x){ x.removeAttribute('style'); }); icn.appendChild(cl); }
