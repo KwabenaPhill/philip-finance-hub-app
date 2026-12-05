@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Philip's Finance Hub v25.7</title>
+<title>Philip's Finance Hub v25.8</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -337,7 +337,7 @@ html body #page-money .sx > .sx-seg{display:none!important}</style>
 </div>
 <div class="app-header">
   <div class="sub">Philip's</div>
-  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v25.7</span></h1>
+  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v25.8</span></h1>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -6330,14 +6330,12 @@ function fit(pg){
     var isDebt=pg.id==='page-debt'&&planSide==='debt';
     if(isDebt){ hero.classList.remove('v232-eq','v232-t1','v232-t2'); hero.style.removeProperty('height'); H=hero.offsetHeight; return; }
     var h=debtsH(pg); if(!(h>0)) return;
+    if(pg.id==='page-budget'){ var bx=hero.querySelector('.pp-mini'), sv=document.getElementById('page-savings'), bh=sv&&sv.querySelector('.pp-new .pp-hero .pp-mini'); h+=11; } // v25.8: Budget ring gets the same room, so it is the same size as the Buy ring
     hero.classList.add('v232-eq'); hero.classList.remove('v232-t1','v232-t2'); hero.style.setProperty('height',h+'px','important');
     var place=function(){ var ring=hero.querySelector('.pp-ring'), row=hero.querySelector('.pp-row'), txt=row&&row.firstElementChild; if(!(ring&&row&&hero.classList.contains('pp-hastabs'))) return;
       var hb=hero.getBoundingClientRect(), tb=(txt||row).getBoundingClientRect(), mini=hero.querySelector('.pp-mini'), lim=mini?mini.getBoundingClientRect().top-6:tb.bottom;
-      var isB=pg.id==='page-budget', ch=hero.querySelector('.pp-chrow'), top0=isB&&ch?ch.getBoundingClientRect().bottom+3:tb.top;
-      if(isB&&mini) lim=mini.getBoundingClientRect().top-3;
-      var sz=isB?Math.max(60,Math.min(78,Math.floor(lim-top0))):Math.max(56,Math.min(76,Math.floor(lim-tb.top))); // the ring fits beside the amount, never over the boxes
-      if(isB){ var lt=hero.querySelectorAll('.pp-tabs button')[1], cx=lt?lt.getBoundingClientRect().left+lt.getBoundingClientRect().width/2+12:hb.right-60; ring.style.setProperty('right',Math.max(16,Math.round(hb.right-cx-sz/2))+'px','important'); var inB=ring.querySelector('div'); if(inB){ inB.style.setProperty('width',(sz-10)+'px','important'); inB.style.setProperty('height',(sz-10)+'px','important'); inB.style.setProperty('font-size',Math.round(sz*0.22)+'px','important'); inB.style.setProperty('line-height','1.15','important'); }
-        ring.style.setProperty('width',sz+'px','important'); ring.style.setProperty('height',sz+'px','important'); ring.style.setProperty('top',Math.round(top0+(lim-top0-sz)/2-hb.top)+'px','important'); return; }
+      if(pg.id==='page-budget'){ var chb=hero.querySelector('.pp-chrow'); if(chb) tb={top:chb.getBoundingClientRect().bottom+9,bottom:tb.bottom}; }
+      var sz=Math.max(56,Math.min(76,Math.floor(lim-tb.top))); // the ring fits beside the amount, never over the boxes
       ring.style.setProperty('width',sz+'px','important'); ring.style.setProperty('height',sz+'px','important');
       var inn=ring.querySelector('div'); if(inn){ inn.style.setProperty('width',(sz-14)+'px','important'); inn.style.setProperty('height',(sz-14)+'px','important'); inn.style.setProperty('font-size',Math.round(sz*0.25)+'px','important'); }
       ring.style.setProperty('top',Math.round(tb.top+(lim-tb.top-sz)/2-hb.top)+'px','important'); };
@@ -6456,7 +6454,6 @@ html.gstyle .g-b2i svg *{stroke:#2997FF!important}
 html.gstyle #page-wn .pp-qa .g-wnbtn{height:44px!important;min-height:0!important;padding:2px 10px!important;gap:0!important;border-radius:14px!important;font-size:13.5px!important}
 html.gstyle #page-wn .pp-qa .g-wnbtn span{margin:0!important}
 html.gstyle #page-wn .pp-qa .g-wnbtn svg{width:18px!important;height:18px!important}
-html.gstyle #page-budget .pp-ring small{font-size:11px!important;margin-top:1px!important;display:block}
 html.gstyle .g-wnseg{display:flex;gap:4px;padding:3px;margin:0 0 10px;background:#161618;border:1px solid #232528;border-radius:16px}
 html.gstyle .g-wnseg>div{flex:1;height:34px;display:flex;align-items:center;justify-content:center;user-select:none;border:none!important;border-radius:12px!important;background:transparent!important;color:#F1F3F4!important;font:inherit;font-size:15px;font-weight:500;cursor:pointer;box-shadow:none!important}
 html.gstyle .g-wnseg>div.on{background:#003268!important;color:#D6E9FF!important}
