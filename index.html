@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Philip's Finance Hub v25.5</title>
+<title>Philip's Finance Hub v25.6</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -337,7 +337,7 @@ html body #page-money .sx > .sx-seg{display:none!important}</style>
 </div>
 <div class="app-header">
   <div class="sub">Philip's</div>
-  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v25.5</span></h1>
+  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v25.6</span></h1>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -797,9 +797,9 @@ function paintSettings(){
     <input class="modal-input" type="number" id="settingsRate" value="${dtRateToday()}" placeholder="200"/>
     <div class="row" style="margin:16px 0 8px"><span class="label-sm">Income sources and savings</span><span style="font-size:11px;color:#A0A0A0">${sources.length}</span></div>
     <div style="font-size:11px;color:#8A8A8A;margin-bottom:8px;line-height:1.5">Each payment's save share goes into its source's pot on Savings → 📺 Income Savings. Tap ✏️ to change a source.</div>
-    ${sources.map(x=>{ const tg=srcTarget(x.id); return `<div class="row" onclick="openEditPot('${x.id}')" style="cursor:pointer;padding:10px 12px;margin-bottom:6px;background:#1A1A1A;border:1px solid #2A2A2A;border-radius:11px">
+    ${sources.map(x=>{ const tg=srcTarget(x.id); return `<div class="row g-srcrow" onclick="openEditPot('${x.id}')" style="cursor:pointer;padding:10px 12px;margin-bottom:6px;background:#1A1A1A;border:1px solid #2A2A2A;border-radius:11px;flex-direction:column;align-items:flex-start;gap:3px">
       <span style="font-size:13px;font-weight:700;color:#E5E5E5">${x.name}</span>
-      <span style="font-size:11.5px;color:#8A8A8A"><b style="color:#32ADE6">${srcPct(x.id)}% save</b>${tg?' · target '+fmt(tg):''} ✏️</span></div>`; }).join("")}
+      <span style="font-size:11.5px;color:#8A8A8A"><b style="color:#32ADE6;font-weight:500">${splitLine(x.id)}</b>${tg?'<br>Target '+fmt(tg):''}</span></div>`; }).join("")}
     <button onclick="openNewPot()" style="width:100%;margin-top:6px;padding:11px;border-radius:11px;background:transparent;border:1px dashed #32ADE677;color:#32ADE6;font-size:13px;font-weight:800;cursor:pointer;font-family:'Outfit',sans-serif">➕ Add Income Savings</button>
     <button onclick="saveSettings()" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;background:#30D158;border:none;color:#04220C;font-size:13px;font-weight:800;cursor:pointer;font-family:'Outfit',sans-serif">Save settings</button>`;
 }
@@ -1460,16 +1460,18 @@ function srcOtherLast(){ try{ var i=sources.findIndex(function(x){return x.id===
 srcOtherLast();
 function saveSources(){ srcOtherLast(); localStorage.setItem(SRC_KEY, JSON.stringify(sources)); }
 function saveSplit(){ localStorage.setItem(SPLIT_KEY, String(splitPct)); }
-function getSource(id){ return sources.find(x=>String(x.id)===String(id)) || {id:"src_oth",name:"Other"}; }
+function getSource(id){ if(/^biz_/.test(String(id))) return {id:id,name:bizName(id)}; return sources.find(x=>String(x.id)===String(id)) || {id:"src_oth",name:"Other"}; }
 
 // money in, split the moment it lands
 function addIncome(amount, srcId, date, note){
   const amt=Math.max(parseFloat(amount)||0,0);
   if(amt<=0) return null;
-  const pct=srcPct(srcId||"src_oth");
+  const sid=srcId||"src_oth", pct=srcPct(sid), bz=srcBiz(sid);
   const build=Math.round(amt*(pct/100));
-  const e={ id:uid("in_"), date:date||TODAY, amount:amt, src:srcId||"src_oth",
-            note:(note||"").trim(), build, live:amt-build, splitAt:pct };
+  const biz=Math.min(Math.round(amt*(bz/100)), Math.max(0,amt-build));
+  const e={ id:uid("in_"), date:date||TODAY, amount:amt, src:sid,
+            note:(note||"").trim(), build, live:Math.round((amt-build-biz)*100)/100, splitAt:pct };
+  if(biz>0){ e.biz=biz; e.bizAt=bz; e.bizTo=bizKey(sid); }
   incomeData.entries.unshift(e); saveIncome();
   return e;
 }
@@ -3419,7 +3421,7 @@ function importData(event){
       else if(parsed.dailyRate!==undefined&&parsed.dailyRate>0){DAILY_SAV=parsed.dailyRate;saveSavRate();}
       debtGoals.forEach(g=>{if(parsed.debt.paid[g.id]===undefined)parsed.debt.paid[g.id]=0;});
       state={debt:parsed.debt,money:parsed.money,savings:parsed.savings||{goals:[]}};
-      if(parsed.incSav&&parsed.incSav.cfg){ incSav=parsed.incSav; if(!Array.isArray(incSav.moves)) incSav.moves=[]; saveIncSav(); }
+      if(parsed.incSav&&parsed.incSav.cfg){ incSav=parsed.incSav; if(!Array.isArray(incSav.moves)) incSav.moves=[]; if(!Array.isArray(incSav.bizMoves)) incSav.bizMoves=[]; saveIncSav(); }
       else { incSav={cfg:{},moves:[]}; saveIncSav(); migrateYouTubeSavings(true); }
       if(Array.isArray(parsed.history)){ histData=parsed.history; saveHist(); } else { histData=[]; seedHistory(); }
       rec("app","Backup restored");
@@ -3530,6 +3532,25 @@ const INCSAV_KEY="pfhub_incsav_v1";
 var incSav=(function(){ try{ const r=localStorage.getItem(INCSAV_KEY); if(r){ const o=JSON.parse(r); if(o&&o.cfg){ if(!Array.isArray(o.moves)) o.moves=[]; return o; } } }catch(e){} return {cfg:{},moves:[]}; })();
 function saveIncSav(){ try{ localStorage.setItem(INCSAV_KEY, JSON.stringify(incSav)); }catch(e){} }
 function srcPct(id){ const c=incSav&&incSav.cfg&&incSav.cfg[id]; return (c&&c.pct!=null&&c.pct>=0&&c.pct<=100)?c.pct:splitPct; }
+function isYT(id){ if(/^src_(dg|g2|cc|ink|xt|vp)$/.test(String(id))) return true; var s=(sources||[]).find(function(x){ return String(x.id)===String(id); }); return !!(s&&/(device guardian|gen ?2|cine ?cascade|vell?ox|xtech|ink ?age|youtube)/i.test(s.name||"")); }
+function srcBiz(id){ const c=incSav&&incSav.cfg&&incSav.cfg[id]; const v=(c&&c.biz!=null&&c.biz>=0&&c.biz<=100)?c.biz:0; return Math.min(v,100-srcPct(id)); }
+function bizKey(id){ return isYT(id)?"biz_yt":"biz_oth"; }
+function bizName(k){ return k==="biz_yt"?"YouTube Business":"Business"; }
+function bizRows(){
+  if(!Array.isArray(incSav.bizMoves)) incSav.bizMoves=[];
+  const m={};
+  const get=k=>{ if(!m[k]) m[k]={src:k,earned:0,saved:0,out:0,outs:0,carry:0,n:0}; return m[k]; };
+  (incomeData.entries||[]).forEach(e=>{ if((e.biz||0)>0){ const r=get(e.bizTo||bizKey(e.src)); r.saved+=e.biz; r.earned+=e.amount||0; r.n++; } });
+  incSav.bizMoves.forEach(mv=>{ const r=get(mv.src); r.out+=mv.a||0; r.outs++; });
+  return Object.values(m).map(r=>({...r, net:Math.round((r.saved-r.out)*100)/100}));
+}
+(function(){ try{
+  if(localStorage.getItem("pfhub_split3_v1")) return;
+  sources.forEach(x=>{ const c=incSav.cfg[x.id]||{}; incSav.cfg[x.id]={...c, pct:50, biz:isYT(x.id)?30:0}; });
+  if(!Array.isArray(incSav.bizMoves)) incSav.bizMoves=[];
+  saveIncSav(); localStorage.setItem("pfhub_split3_v1","1");
+}catch(e){} })();
+function splitLine(id){ const a=srcPct(id), b=srcBiz(id); return a+"% save"+(b>0?" \u00b7 "+b+"% business":"")+" \u00b7 "+(100-a-b)+"% you"; }
 function srcTarget(id){ const c=incSav&&incSav.cfg&&incSav.cfg[id]; return (c&&c.target>0)?c.target:0; }
 function incSrcHint(){
   const sel=document.getElementById("incSrc"), el=document.getElementById("incSrcHint"); if(!sel||!el) return;
@@ -3662,7 +3683,10 @@ function openNewPot(){
     <div class="label-sm" style="margin-bottom:6px">Name (channel or business)</div>
     <input class="modal-input" id="npName" placeholder="e.g. New Channel" oninput="shErr('')"/>
     <div class="label-sm" style="margin-bottom:6px">Save share %</div>
-    <input class="modal-input" type="number" id="npPct" value="${splitPct}" min="0" max="100" oninput="shErr('')"/>
+    <input class="modal-input" type="number" id="npPct" value="50" min="0" max="100" oninput="shErr('');splitYou('np')"/>
+    <div class="label-sm" style="margin-bottom:6px">Business share %</div>
+    <input class="modal-input" type="number" id="npBiz" value="0" min="0" max="100" oninput="shErr('');splitYou('np')"/>
+    <div id="npYou" style="font-size:13px;color:#E8EAED;margin:-2px 0 8px">You get 50%</div>
     <div class="label-sm" style="margin-bottom:6px">Target (optional)</div>
     <input class="modal-input" type="number" id="npTarget" placeholder="Leave empty for no target"/>
     <div style="font-size:11px;color:#8A8A8A;margin:-2px 0 8px;line-height:1.5">It also shows up in the Money tab's source list, so money you add under it saves here.</div>
@@ -3671,16 +3695,19 @@ function openNewPot(){
     <button onclick="closeFhSheet()" class="btn-modal-cancel" style="width:100%;margin-top:8px">Cancel</button>`;
   openFhSheet();
 }
+function splitYou(p){ var a=parseFloat((document.getElementById(p+"Pct")||{}).value)||0, b=parseFloat((document.getElementById(p+"Biz")||{}).value)||0, y=document.getElementById(p+"You"); if(!y) return; var r=Math.round(100-a-b); y.textContent=r<0?"Too much: save and business are over 100%":"You get "+r+"%"; y.style.color=r<0?"#FF453A":"#E8EAED"; }
 function saveNewPot(){
   const n=(document.getElementById("npName").value||"").trim();
   const pct=parseFloat(document.getElementById("npPct").value);
   const tg=parseFloat(document.getElementById("npTarget").value)||0;
+  const nbv=parseFloat((document.getElementById("npBiz")||{}).value); const nbz=isNaN(nbv)?0:nbv;
   if(!n){ shErr("Enter a name first"); return; }
+  if(nbz<0||nbz>100||Math.round(pct)+Math.round(nbz)>100){ shErr("Save and business together can't be more than 100%"); return; }
   if(sources.some(x=>x.name.toLowerCase()===n.toLowerCase())){ shErr("That name is already there"); return; }
   if(isNaN(pct)||pct<0||pct>100){ shErr("Save share must be 0 to 100"); return; }
   const nid=uid("usr_");
   sources.push({id:nid,name:n}); saveSources();
-  incSav.cfg[nid]={pct:Math.round(pct),target:tg>0?tg:0}; saveIncSav();
+  incSav.cfg[nid]={pct:Math.round(pct),biz:Math.round(nbz),target:tg>0?tg:0}; saveIncSav();
   rec("isav",`Added income savings ${n} · ${Math.round(pct)}% save${tg>0?' · target '+fmtC(tg):''}`,null,nid);
   closeFhSheet(); paintSettings(); renderSavings(); renderMoney(); renderBackup(); showToast("✅ Income savings added");
 }
@@ -3693,7 +3720,10 @@ function openEditPot(src){
     <div class="label-sm" style="margin-bottom:6px">Name</div>
     <input class="modal-input" id="epName" value="${nm.replace(/"/g,'&quot;')}" oninput="shErr('')"/>
     <div class="label-sm" style="margin-bottom:6px">Save share %</div>
-    <input class="modal-input" type="number" id="epPct" value="${srcPct(src)}" min="0" max="100" oninput="shErr('')"/>
+    <input class="modal-input" type="number" id="epPct" value="${srcPct(src)}" min="0" max="100" oninput="shErr('');splitYou('ep')"/>
+    <div class="label-sm" style="margin-bottom:6px">Business share % (goes to ${bizName(bizKey(src))})</div>
+    <input class="modal-input" type="number" id="epBiz" value="${srcBiz(src)}" min="0" max="100" oninput="shErr('');splitYou('ep')"/>
+    <div id="epYou" style="font-size:13px;color:#E8EAED;margin:-2px 0 8px">You get ${100-srcPct(src)-srcBiz(src)}%</div>
     <div style="font-size:11px;color:#8A8A8A;margin:-4px 0 10px">A new split counts for payments you add from now on. Old payments keep theirs.</div>
     <div class="label-sm" style="margin-bottom:6px">Target (optional)</div>
     <input class="modal-input" type="number" id="epTarget" value="${c.target>0?c.target:''}" placeholder="Leave empty for no target"/>
@@ -3709,16 +3739,20 @@ function openEditPot(src){
 function saveEditPot(src){
   const n=(document.getElementById("epName").value||"").trim();
   const pct=parseFloat(document.getElementById("epPct").value);
+  const bzv=parseFloat((document.getElementById("epBiz")||{}).value); const bz=isNaN(bzv)?0:bzv;
   const tg=parseFloat(document.getElementById("epTarget").value)||0;
   if(!n){ shErr("Enter a name first"); return; }
   if(sources.some(x=>String(x.id)!==String(src)&&x.name.toLowerCase()===n.toLowerCase())){ shErr("That name is already there"); return; }
   if(isNaN(pct)||pct<0||pct>100){ shErr("Save share must be 0 to 100"); return; }
-  const old=getSource(src).name, oldPct=srcPct(src), oldT=srcTarget(src);
+  if(bz<0||bz>100){ shErr("Business share must be 0 to 100"); return; }
+  if(Math.round(pct)+Math.round(bz)>100){ shErr("Save and business together can't be more than 100%"); return; }
+  const old=getSource(src).name, oldPct=srcPct(src), oldBz=srcBiz(src), oldT=srcTarget(src);
   let s=sources.find(x=>String(x.id)===String(src));
   if(!s){ s={id:src,name:n}; sources.push(s); }
   s.name=n; saveSources();
-  incSav.cfg[src]={pct:Math.round(pct),target:tg>0?tg:0}; saveIncSav();
+  incSav.cfg[src]={pct:Math.round(pct),biz:Math.round(bz),target:tg>0?tg:0}; saveIncSav();
   const ch=[];
+  if(oldBz!==Math.round(bz)) ch.push(`business ${oldBz}% → ${Math.round(bz)}%`);
   if(old!==n) ch.push(`name ${old} → ${n}`);
   if(oldPct!==Math.round(pct)) ch.push(`split ${oldPct}% → ${Math.round(pct)}%`);
   if(oldT!==(tg>0?tg:0)) ch.push(`target ${oldT?fmtC(oldT):'none'} → ${tg>0?fmtC(tg):'none'}`);
@@ -3896,7 +3930,7 @@ hw("saveSettings",()=>({p:splitPct,r:dtRateToday()}),(c)=>{ if(splitPct!==c.p) r
 
 hw("saveIncomeEntry",()=>({ids:idsOf(incomeData.entries)}),(c)=>{ freshOf(incomeData.entries,c.ids).forEach(e=>{ const n=getSource(e.src).name;
   rec("income",`Received ${fmtC(e.amount)} from ${n}${e.note?' · '+e.note:''}${e.date!==TODAY?' (dated '+shortDate(e.date)+')':''}`,e.amount,e.src);
-  if(e.build>0) rec("isav",`${fmtC(e.build)} saved into ${n} (${e.splitAt}%) · ${fmtC(e.live)} to spend`,e.build,e.src); }); });
+  if(e.build>0) rec("isav",`${fmtC(e.build)} saved into ${n} (${e.splitAt}%)${(e.biz||0)>0?' · '+fmtC(e.biz)+' to '+bizName(e.bizTo||bizKey(e.src))+' ('+e.bizAt+'%)':''} · ${fmtC(e.live)} for you`,e.build,e.src); }); });
 hw("deleteIncome",(id)=>snap(findIn(incomeData.entries,id)),(c,id)=>{ if(c&&!findIn(incomeData.entries,id)){ const n=getSource(c.src).name;
   rec("income",`Deleted payment of ${fmtC(c.amount)} from ${n} (${shortDate(c.date)})`,c.amount,c.src);
   if(c.build>0) rec("isav",`${fmtC(c.build)} left ${n}'s pot (payment deleted)`,c.build,c.src); } });
@@ -5134,14 +5168,19 @@ function ppSheet(kind){
       '<button class="pp-sh-go" onclick="ppSaveSpend()">Add spending</button>';
   } else {
     f='<div class="pp-sh-t">Add income</div><input id="ppAmt" type="number" inputmode="decimal" placeholder="Amount (GH₵)">'+
-      '<select id="ppSrc">'+sources.map(function(s){return '<option value="'+s.id+'">'+sxEsc(s.name)+'</option>';}).join('')+'</select>'+
+      '<select id="ppSrc" onchange="ppSplitPrev()">'+sources.map(function(s){return '<option value="'+s.id+'">'+sxEsc(s.name)+'</option>';}).join('')+'</select>'+
+      '<div id="ppSplitPrev" class="g-sprev"></div>'+
       '<input id="ppDate" type="date" value="'+TODAY+'"><input id="ppNote" placeholder="Note (optional)">'+
       '<button class="pp-sh-go" style="background:#0F9D58" onclick="ppSaveIncome()">Add income</button>';
   }
   document.body.insertAdjacentHTML('beforeend','<div id="ppSheet" onclick="if(event.target.id===\'ppSheet\')this.remove()"><div class="pp-sh">'+f+
     '<button class="pp-sh-x" onclick="document.getElementById(\'ppSheet\').remove()">Cancel</button></div></div>');
-  setTimeout(function(){ var a=document.getElementById('ppAmt'); if(a) a.focus(); },80);
+  setTimeout(function(){ var a=document.getElementById('ppAmt'); if(a){ a.focus(); if(kind!=='spend'){ a.addEventListener('input',ppSplitPrev); ppSplitPrev(); } } },80);
 }
+function ppSplitParts(amt,sid){ var a=srcPct(sid), b=srcBiz(sid), sv=Math.round(amt*a/100), bz=Math.min(Math.round(amt*b/100),Math.max(0,amt-sv)); return {a:a,b:b,save:sv,biz:bz,you:Math.round((amt-sv-bz)*100)/100}; }
+function ppSplitPrev(){ var el=document.getElementById('ppSplitPrev'), si=document.getElementById('ppSrc'), ai=document.getElementById('ppAmt'); if(!el||!si) return;
+  var amt=parseFloat(ai&&ai.value)||0, p=ppSplitParts(amt,si.value), f=function(v){ return 'GH\u20b5 '+(Math.round(v*100)/100).toLocaleString(); };
+  el.innerHTML='<div><span>Save '+p.a+'%</span><b style="color:#2997FF">'+f(p.save)+'</b></div>'+(p.b>0?'<div><span>Business '+p.b+'%</span><b style="color:#FF9500">'+f(p.biz)+'</b></div>':'')+'<div><span>You '+(100-p.a-p.b)+'%</span><b style="color:#00E676">'+f(p.you)+'</b></div>'; }
 function ppSaveSpend(){
   var amt=parseFloat(document.getElementById('ppAmt').value), cat=document.getElementById('ppCat').value;
   if(!amt||amt<=0){ showToast('Enter an amount','#FF453A'); return; }
@@ -5156,7 +5195,7 @@ function ppSaveIncome(){
   var e=addIncome(amt,document.getElementById('ppSrc').value,document.getElementById('ppDate').value||TODAY,document.getElementById('ppNote').value);
   document.getElementById('ppSheet').remove();
   try{ renderHome(); }catch(x){} try{ switchTab(ppActive()); }catch(x){ renderMoney(); }
-  showToast('\u2705 GH\u20b5 '+Math.round(amt).toLocaleString()+' in \u00b7 '+Math.round(e.build||0).toLocaleString()+' saved, '+Math.round(e.live||0).toLocaleString()+' to spend');
+  showToast('GH\u20b5 '+Math.round(amt).toLocaleString()+' in \u00b7 '+Math.round(e.build||0).toLocaleString()+' saved'+((e.biz||0)>0?', '+Math.round(e.biz).toLocaleString()+' business':'')+', '+Math.round(e.live||0).toLocaleString()+' for you');
 }
 (function(){
   try{ if(localStorage.getItem('pp_aff_v1')!=='1'){ localStorage.setItem('pp_aff_v1','1'); if(localStorage.getItem(LOOK_KEY)!=='soft'){ localStorage.setItem(LOOK_KEY,'soft'); location.reload(); return; } } }catch(e){}
@@ -5787,6 +5826,35 @@ window.sxSpend=function(){
   }catch(e){ console.log(e); }
   return r;
 };
+// v25.6: business pots. Spending from them is business spending: it never touches your To spend.
+window.openBizOut=function(k){
+  var old=document.getElementById('ppSheet'); if(old) old.remove();
+  var r=bizRows().find(function(x){ return x.src===k; })||{net:0};
+  var mv=(incSav.bizMoves||[]).filter(function(m){ return m.src===k; }).slice().sort(function(a,b){ return String(b.d).localeCompare(String(a.d)); });
+  var list=mv.length?'<div class="v219-lab">SPENT FROM IT</div>'+mv.map(function(m){ return '<div class="v219-rec"><div class="v219-pn"><b>'+esc(m.note||'Business cost')+'</b><small>'+shortDate(m.d)+'</small></div><div style="display:flex;align-items:center;gap:10px;white-space:nowrap"><b style="color:#FF3B30">\u2212'+fmtG(m.a)+'</b><span onclick="bizOutDel(\''+m.id+'\',\''+k+'\')" style="color:#FF3B30;cursor:pointer;font-size:13px">Delete</span></div></div>'; }).join(''):'';
+  document.body.insertAdjacentHTML('beforeend','<div id="ppSheet" onclick="if(event.target.id===\'ppSheet\')this.remove()"><div class="pp-sh" style="max-height:84vh;overflow:auto"><div class="pp-sh-t">'+esc(bizName(k))+'</div>'+
+    '<div style="font-size:14px;color:#CFC9D5;margin-bottom:10px">In it now: <b style="color:#00E676">'+fmtG(r.net)+'</b></div>'+
+    '<input id="bzAmt" type="number" inputmode="decimal" placeholder="Amount (GH\u20b5)"><input id="bzNote" placeholder="What for? (e.g. subscription)"><input id="bzDate" type="date" value="'+TODAY+'">'+
+    '<button class="pp-sh-go" onclick="bizOutSave(\''+k+'\')">Spend from '+esc(bizName(k))+'</button>'+list+
+    '<button class="pp-sh-x" onclick="document.getElementById(\'ppSheet\').remove()">Close</button></div></div>');
+};
+window.bizOutSave=function(k){
+  var a=parseFloat((document.getElementById('bzAmt')||{}).value), r=bizRows().find(function(x){ return x.src===k; })||{net:0};
+  if(!a||a<=0){ showToast('Enter an amount','#FF453A'); return; }
+  if(a>r.net+0.001){ showToast('Only '+fmtG(r.net)+' is in '+bizName(k),'#FF453A'); return; }
+  var note=((document.getElementById('bzNote')||{}).value||'').trim(), d=(document.getElementById('bzDate')||{}).value||TODAY;
+  if(!Array.isArray(incSav.bizMoves)) incSav.bizMoves=[];
+  incSav.bizMoves.push({id:uid('bz_'),d:d,src:k,a:a,note:note}); saveIncSav();
+  try{ rec('isav','Spent '+fmtC(a)+' from '+bizName(k)+(note?' \u00b7 '+note:''),a,k); }catch(e){}
+  document.getElementById('ppSheet').remove(); showToast(fmtG(a)+' spent from '+bizName(k)); try{ switchTab(ppActive()); }catch(e){}
+};
+window.bizOutDel=function(id,k){
+  var m=(incSav.bizMoves||[]).find(function(x){ return x.id===id; }); if(!m) return;
+  if(!confirm('Delete this '+fmtG(m.a)+' record? The money goes back into '+bizName(k)+'.')) return;
+  incSav.bizMoves=incSav.bizMoves.filter(function(x){ return x!==m; }); saveIncSav();
+  try{ rec('isav','Deleted '+fmtC(m.a)+' spent from '+bizName(k)+(m.note?' \u00b7 '+m.note:''),m.a,k); }catch(e){}
+  openBizOut(k);
+};
 // Pots sheet
 window.ppPotsSheet=function(){
   var old=document.getElementById('ppSheet'); if(old) old.remove(); window._v219Pots=1;
@@ -5798,9 +5866,12 @@ window.ppPotsSheet=function(){
   var pots=rows.length?rows.map(function(r){ var q=String(r.src).replace(/'/g,'');
     return '<div class="v219-pot"><div class="v219-prow">'+srcBub(r.src)+'<div class="v219-pn"><b>'+esc(nm(r.src))+'</b><small>Earned <i style="color:#22DD66">'+fmtG(r.earned)+'</i></small><small>Taken out <i style="color:'+(r.out>0?'#FF4D5E':'#9AA0A6')+'">'+fmtG(r.out)+'</i></small></div><div class="v219-pv">'+fmtG(r.net)+'</div></div>'+
       (r.net>0?'<button class="v219-take" onclick="document.getElementById(\'ppSheet\').remove();openTakeOut(\''+q+'\')">'+ppI('up','#38B6FF',18)+' Take out</button>':'')+'</div>'; }).join(''):'<div class="v219-none">No money in your pots yet. Add income on Money and its save share lands here.</div>';
+  var bz=bizRows().filter(function(r){ return r.n||r.outs; });
+  var bzh=bz.length?'<div class="v219-lab">BUSINESS</div>'+bz.map(function(r){ return '<div class="v219-pot"><div class="v219-prow">'+srcBub(r.src)+'<div class="v219-pn"><b>'+esc(bizName(r.src))+'</b><small>Put in <i style="color:#22DD66">'+fmtG(r.saved)+'</i></small><small>Spent <i style="color:'+(r.out>0?'#FF4D5E':'#9AA0A6')+'">'+fmtG(r.out)+'</i></small></div><div class="v219-pv">'+fmtG(r.net)+'</div></div>'+
+      '<button class="v219-take" onclick="document.getElementById(\'ppSheet\').remove();openBizOut(\''+r.src+'\')">'+ppI('up','#38B6FF',18)+' Spend from it</button></div>'; }).join(''):'';
   var recs=outs.length?outs.map(function(m){ return '<div class="v219-rec"><div class="v219-pn"><b>'+esc(nm(m.src))+'</b><small>'+sd(m.d)+(m.note?' · '+esc(m.note):'')+'</small></div><div style="color:#FF4D5E;font-weight:700;white-space:nowrap">−'+fmtG(m.a)+'</div></div>'; }).join(''):'<div class="v219-none">No take-outs yet</div>';
   document.body.insertAdjacentHTML('beforeend','<div id="ppSheet" onclick="if(event.target.id===\'ppSheet\'){this.remove();window._v219Pots=0;}"><div class="pp-sh" style="max-height:84vh;overflow:auto">'+
-    '<div class="pp-sh-t">Your pots</div><div style="font-size:14px;color:#CFC9D5;margin-bottom:12px">In your pots now: <b style="color:#38B6FF">'+fmtG(inPots)+'</b></div>'+pots+
+    '<div class="pp-sh-t">Your pots</div><div style="font-size:14px;color:#CFC9D5;margin-bottom:12px">In your pots now: <b style="color:#38B6FF">'+fmtG(inPots)+'</b></div>'+pots+bzh+
     '<div class="v219-lab">TAKE-OUT RECORD</div>'+recs+
     '<button class="pp-sh-x" onclick="document.getElementById(\'ppSheet\').remove();window._v219Pots=0">Close</button></div></div>');
 };
@@ -6366,6 +6437,11 @@ html.gstyle body .pp-qa .pp-q.g-s2>span.g-s2ch svg{width:18px!important;height:1
 html.gstyle body .v21-b2 button.g-own{background:#1F2123!important;background-image:none!important;border:1px solid #2A2C2F!important;color:#F1F3F4!important;box-shadow:none!important}
 html.gstyle [id^=page-] .pp-q.g-s2 .g-s2ic svg,html.gstyle [id^=page-] .pp-q.g-s2 .g-s2ic svg *,html.gstyle #page-money .pp-q.g-s2 .g-s2ic svg,html.gstyle #page-money .pp-q.g-s2 .g-s2ic svg *{stroke:#A8C7FA!important;color:#A8C7FA!important;fill:none!important}
 html.gstyle [id^=page-] .pp-q.g-s2 .g-s2ch svg,html.gstyle [id^=page-] .pp-q.g-s2 .g-s2ch svg *,html.gstyle #page-money .pp-q.g-s2 .g-s2ch svg,html.gstyle #page-money .pp-q.g-s2 .g-s2ch svg *{stroke:#9AA0A6!important;color:#9AA0A6!important;fill:none!important}
+html.gstyle .g-sprev{display:flex;gap:6px;margin:0 0 10px}
+html.gstyle .g-sprev:empty{display:none}
+html.gstyle .g-sprev>div{flex:1;min-width:0;background:#1F2123;border:1px solid #2A2C2F;border-radius:12px;padding:7px 9px}
+html.gstyle .g-sprev span{display:block;font-size:11.5px;color:#BDC1C6;white-space:nowrap}
+html.gstyle .g-sprev b{display:block;font-size:14px;font-weight:500;white-space:nowrap;margin-top:1px}
 html.gstyle .v21-list{background:#161618!important;border:1px solid #26262A!important;border-radius:20px;margin-bottom:8px;overflow:hidden}
 html.gstyle .v21-row{display:flex;align-items:center;gap:12px;padding:12px 13px;cursor:pointer;position:relative}
 html.gstyle .v21-row+.v21-row:before{content:'';position:absolute;left:63px;right:13px;top:0;height:1px;background:#232528}
