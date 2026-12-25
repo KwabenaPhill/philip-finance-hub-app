@@ -5,4 +5,4 @@ Do not edit files here directly. Every update is made in the private repo first,
 
 App: https://kwabenaphill.github.io/philip-finance-hub-app/
 
-Current app version: v14.2.
+Current app version: v27.0.
