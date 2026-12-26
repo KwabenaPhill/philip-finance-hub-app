@@ -1,4 +1,4 @@
-const CACHE='philip-finance-hub-v29.0';
+const CACHE='philip-finance-hub-v29.1';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./fonts/google-sans-latin-400-normal.woff2','./fonts/google-sans-latin-500-normal.woff2','./fonts/material-symbols-rounded-subset.woff2','./fonts/figtree-latin-wght-normal.woff2','./fonts/inter-latin-ext-wght-normal.woff2','./icons/f-coins.webp','./icons/f-card.webp','./icons/f-jar.webp','./icons/f-receipt.webp','./icons/f-lock.webp','./icons/f-box.webp','./icons/f-calc.webp','./icons/f-bag.webp'];
 // All of Philip's apps share one address. Only this app's own old copies are removed, never another app's.
 const MINE=k=>k.indexOf('philip-finance-hub-')===0;
