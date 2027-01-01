@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<title>Philip's Finance Hub v30.0</title>
+<title>Philip's Finance Hub v31.0</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -339,7 +339,7 @@ html body #page-money .sx > .sx-seg{display:none!important}</style>
 </div>
 <div class="app-header">
   <div class="sub">Philip's</div>
-  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v30.0</span></h1>
+  <h1>Finance Hub <span style="font-size:11px;font-weight:700;color:#FFD700;vertical-align:middle;opacity:.85">v31.0</span></h1>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -3395,7 +3395,7 @@ function importData(event){
       const parsed=JSON.parse(e.target.result);
       if(!parsed||!parsed.debt||!parsed.money||typeof parsed.debt.paid!=='object'||!parsed.debt.paid||['debtGoals','goalOrder','savGoals','savOrder','buyPlans','subs','spendCats','sources','subOrder','history'].some(k=>parsed[k]&&!Array.isArray(parsed[k]))||['spendData','incomeData','sentData','withdraws'].some(k=>parsed[k]&&!Array.isArray(parsed[k].entries))){alert("This is not a Finance Hub backup. Nothing was changed.");return;}
       if(!Array.isArray(parsed.debt.log)) parsed.debt.log=[];
-      if(!confirm("Replace ALL current data with backup?")) return;
+      if(!((window.__cxYes&&Date.now()-window.__cxYes<300000)||confirm("Replace ALL current data with backup?"))) return; window.__cxYes=0;
       for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.indexOf(FH_PREFIX)===0) before[k]=localStorage.getItem(k); } started=true;
       if(parsed.debtGoals){debtGoals=parsed.debtGoals;debtGoals.forEach(g=>{if(g.deadline===undefined)g.deadline="";});saveGoals();}
       if(parsed.goalOrder){goalOrder=parsed.goalOrder;saveOrder();}
@@ -3441,7 +3441,7 @@ function importData(event){
       if(Array.isArray(parsed.history)){ histData=parsed.history; saveHist(); } else { histData=[]; seedHistory(); }
       rec("app","Backup restored");
       saveAll();refreshOldPlans();try{ healLists(); fillHistory(); }catch(x){} try{localStorage.setItem("pfhub_welcome_off","1");}catch(e){}showToast("✅ Data restored!");renderDebt();renderMoney();renderSavings();renderNotice();
-    }catch(err){ if(started){ try{ Object.keys(localStorage).filter(k=>k.indexOf(FH_PREFIX)===0).forEach(k=>localStorage.removeItem(k)); Object.keys(before).forEach(k=>localStorage.setItem(k,before[k])); }catch(x){} } alert("Could not read this backup file. Nothing was changed."); if(started) location.reload(); }
+    }catch(err){ if(started){ try{ Object.keys(localStorage).filter(k=>k.indexOf(FH_PREFIX)===0).forEach(k=>localStorage.removeItem(k)); Object.keys(before).forEach(k=>localStorage.setItem(k,before[k])); }catch(x){} } var cine=document.documentElement.getAttribute("data-look")==="cine"&&window.showToast; if(cine) showToast("Could not read this backup file. Nothing was changed."); else alert("Could not read this backup file. Nothing was changed."); if(started) setTimeout(function(){location.reload();},cine?1800:0); }
   };
   reader.readAsText(file);event.target.value="";
 }
@@ -6966,7 +6966,7 @@ html[data-look="cine"]>#cx{display:flex;flex-direction:column;position:fixed;top
 #cx .x-g .l1>span:first-child .lg{margin-right:5px}
 /* shared in all apps: Undo, done animation, pull down to refresh, moving between pages */
 #cx #cxv{overscroll-behavior-y:none}
-#cx #cxu{flex:none;overflow:hidden}#cx .x-ub{display:flex;align-items:center;gap:12px;height:52px;margin:0 12px 8px;padding:0 6px 0 16px;border-radius:12px;background:#26292E;font-size:15px;font-weight:600}#cx .x-ub span{flex:1;min-width:0}#cx .x-ub button{height:44px;padding:0 14px;font-weight:700;color:#7CCBFA}
+#cx #cxu{flex:none;overflow:hidden}#cx .x-sw{position:relative;overflow:hidden;--sx:0px;touch-action:pan-y}.x-sw img{-webkit-user-drag:none}#cx .x-sw>.x-li{position:relative;z-index:1;background:#000;transform:translateX(var(--sx));transition:transform .22s cubic-bezier(.22,.8,.24,1)}.x-sw.mv>.x-li{transition:none}.x-sw+.x-sw>.x-li,.x-li+.x-sw>.x-li,.x-sw+.x-li{border-top:1px solid #1C1E21}.x-u{position:absolute;top:0;bottom:0;right:0;display:flex;z-index:0}#cx .x-u button{width:84px;border:0;border-radius:0;color:#fff;background:#DC2626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;padding:0}.x-dw{position:relative;flex:1;min-width:0;height:48px;display:flex;align-items:center;justify-content:flex-end;font-size:15px;color:#C9CCD2}.x-dw b{font-weight:500;white-space:nowrap}.x-dw.x-in{justify-content:flex-start;height:auto;min-height:48px;display:flex!important;padding:0 14px!important}#cx .x-dw input.x-dd,#cxs .x-dw input.x-dd,.x-dw input.x-dd{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0!important;padding:0!important;min-height:0;border:0!important;background:none!important}#cx .x-pf p .x-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ADE80;margin:0 8px 0 0!important;vertical-align:middle;position:relative;top:-1px}.x-pf p.or .x-dot{background:#FBBF24}.x-ub{display:flex;align-items:center;gap:12px;height:52px;margin:0 12px 8px;padding:0 6px 0 16px;border-radius:12px;background:#26292E;font-size:15px;font-weight:600}#cx .x-ub span{flex:1;min-width:0}#cx .x-ub button{height:44px;padding:0 14px;font-weight:700;color:#7CCBFA}
 #cx #cxu.on .x-ub{animation:cxub .22s cubic-bezier(.22,.8,.24,1) both}#cx #cxu.off .x-ub{animation:cxub .16s ease-in reverse both}@keyframes cxub{from{transform:translateY(56px);opacity:0}to{transform:none;opacity:1}}
 #cx.kb #cxu{display:none}
 #cx .x-gw{position:relative;overflow:hidden;opacity:1!important}#cx .x-gb{position:absolute;inset:0;border-radius:9px;background:#15803D;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;font-weight:600;animation:cxgb .34s cubic-bezier(.22,.8,.24,1) both}@keyframes cxgb{from{clip-path:inset(0 100% 0 0 round 9px)}to{clip-path:inset(0 0 0 0 round 9px)}}
@@ -7121,7 +7121,8 @@ var dots=function(v){return ib('ellipsis-vertical','menu','More',v);};
 function pdb(k){return '<button class="x-pd"'+a('sheet','period|'+k)+'>'+PL[PER[k]]+i('chevron-down',17,2.2)+'</button>';}
 T.money=function(){return SUB.money==='out'?T.out():T.inn();};
 var MT=function(k){return subt([['in','In'],['out','Out']],k);};
-function incRow(e){var s=dsh(e.date)+(e.note?', '+E(e.note):'');return li(sIc(e.src),E(sName(e.src)),s,'+'+g(e.amount),'sheet','inc|'+e.id,'in');}
+function swp(h,v){return '<div class="x-sw"><div class="x-u"><button class="x"'+a('swdel',v)+'>'+i('trash-2',18)+'Delete</button></div>'+h+'</div>';}
+function incRow(e){var s=dsh(e.date)+(e.note?', '+E(e.note):'');return swp(li(sIc(e.src),E(sName(e.src)),s,'+'+g(e.amount),'sheet','inc|'+e.id,'in'),'in|'+e.id);}
 T.inn=function(){var l=incIn(),t=sum(l),ps=pots(),np=ps.filter(function(r){return r.net>0.004;}).length,tp=ps.reduce(function(s,r){return s+r.net;},0),av=Math.max(0,wdAvail()),p=PER['in'];
   var tile=function(im,pos,h,v,s,ac,av2){var x=g0(v);return '<button class="x-pic"'+a(ac,av2)+'><img alt="" decoding="sync" src="./icons/f-'+im+'.webp" style="'+pos+'"><h2>'+h+'</h2><span class="x-n'+(x.length>10?' s':'')+'">'+x+'<small>'+s+'</small></span></button>';};
   var h=hero('coins','object-position:40% 40%',g(t),'in',l.length?pn(l.length,'payment')+' came in'+(p==='lifetime'?', all time':' '+PN[p]):'Nothing has come in'+(p==='lifetime'?' yet':' '+PN[p]),'Add income','plus','sheet','income',null,1)+top(MT('in'),pdb('in')+fb+dots('in'))+
@@ -7153,7 +7154,8 @@ function subRow(s){var w=subWhen(s),d=s.deadline?deadlineDaysLeft(s.deadline):nu
 function subsOn(){return getOrderedActiveSubs().slice().sort(function(x,y){return urgencyKey(x.deadline)-urgencyKey(y.deadline);});}
 T.bud=function(){var ym=selBudgetMonth,sp=budgetSpentMonth(ym),pl=monthlyPlan||0,lf=pl-sp,m=mon(ym),cs=budgetRowCats().map(function(c){return {id:c.id,a:catSpentMonth(c.id,ym),n:entriesForCatMonth(c.id,ym).length};}),us=cs.filter(function(c){return c.a>0;}).sort(function(x,y){return y.a-x.a;}),z=cs.length-us.length,sb=subsOn(),cn=subs.filter(function(s){return s.cancelled;}),ss=subsSpentMonth(ym);
   var pos='object-position:50% 22%;transform:translate(22%,2%) scale(1.04)';
-  var h=pl>0?hero('calc',pos,g(Math.abs(lf)),lf<0?'ou':'in',(lf<0?'Over your budget for ':'Left to spend in ')+m,'Add spending','plus','sheet','spend|b',sp/pl*100,0,'spend'):hero('calc',pos,g(sp),'ou','spent in '+m,'Add spending','plus','sheet','spend|b');
+  var pd='';if(lf>0&&ym===TODAY.slice(0,7)){var dl=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate()-(+TODAY.slice(8,10))+1;if(dl>0)pd='<br><span class="in">'+g0(lf/dl)+' a day for '+pn(dl,'day')+'</span>';}
+  var h=pl>0?hero('calc',pos,g(Math.abs(lf)),lf<0?'ou':'in',(lf<0?'Over your budget for ':'Left to spend in ')+m+pd,'Add spending','plus','sheet','spend|b',sp/pl*100,0,'spend'):hero('calc',pos,g(sp),'ou','spent in '+m,'Add spending','plus','sheet','spend|b');
   h+=top(BT('budget'),'<button class="x-pd"'+a('sheet','months')+'>'+(innerWidth<375&&m.length>9?m.replace(/^(\w{3})\w*/,'$1'):m)+i('chevron-down',17,2.2)+'</button>'+fb+dots('budget'));
   if(!(pl>0))h+='<div style="height:8px"></div>'+li(lg(i('target',18)),'Set a monthly budget','See what is left as you spend',null,'sheet','num|plan');
   if(pl>0)h+=st2(g(sp),'ou','Spent so far',g(pl),'','My budget');
@@ -7168,10 +7170,10 @@ T.list=function(){var nd=wnData.needs||[],wt=wnData.wants||[],o=function(l){retu
   if(b.length)h+='<div style="height:8px"></div>'+li(lg(i('circle-check',18)),'Bought',pn(b.length,'item'),g(sum(b,'price')),'page','bought','mu');
   return h+'<div style="height:12px"></div>';};
 function ver(){var m=/v([\d.]+)/.exec(document.title);return m?m[1]:'';}
-T.settings=function(){var ph='',d='',bk='Backup: never downloaded',c='or';try{ph=localStorage.getItem('pfhub_profile_photo_v1')||'';d=localStorage.getItem('pfhub_last_export_v1')||'';}catch(e){}
+T.settings=function(){var ph='',d='',bk='No backup yet',c='or';try{ph=localStorage.getItem('pfhub_profile_photo_v1')||'';d=localStorage.getItem('pfhub_last_export_v1')||'';}catch(e){}
   if(d){var k=Math.max(0,daysBetween(d,TODAY));bk='Last backup '+(k===0?'today':k===1?'yesterday':k+' days ago');c=k<=6?'':'or';}
   var r=function(ic,t,x,ac,vv,cl){return '<button class="x-s'+(cl?' '+cl:'')+'"'+a(ac,vv)+'>'+i(ic,21)+t+'<span>'+(x==null?'':x)+i('chevron-right',18)+'</span></button>';},sb=subs.filter(function(s){return !s.cancelled;}).length;
-  return top('<b>Settings</b>',fb,1)+'<div class="x-pf"><button class="x-av" aria-label="Your picture"'+a('avatar')+'>'+(ph?'<img alt="" src="'+E(ph)+'">':'P')+'<i>'+i('camera',15,2.2)+'</i></button><h1>Philip</h1><p class="'+c+'">'+bk+'</p><button class="x-go"'+a('bk')+'>'+i('download',19,2.2)+'Download backup</button></div>'+
+  return top('<b>Settings</b>',fb,1)+'<div class="x-pf"><button class="x-av" aria-label="Your picture"'+a('avatar')+'>'+(ph?'<img alt="" src="'+E(ph)+'">':'P')+'<i>'+i('camera',15,2.2)+'</i></button><h1>Philip</h1><p class="'+c+'"><i class="x-dot"></i>'+bk+'</p><button class="x-go"'+a('bk')+'>'+i('download',19,2.2)+'Download backup</button></div>'+
    (window.v21InstallShow&&window.v21InstallShow()?r('smartphone','Install the app','','install'):'')+r('upload','Restore a backup','','restore')+r('sliders-horizontal','Money settings','','page','money')+r('layout-grid','Categories',spendCats.filter(function(x){return !x.fixed;}).length,'page','cats')+r('refresh-cw','Subscriptions',sb||'','page','subs')+r('image','Channel logos','','page','logos')+r('history','History','','hist','')+r('palette','App style','Cinema','page','style')+r('trash-2','Reset Finance Hub','','page','reset','red')+'<div class="x-ft">Version '+ver()+'</div>';};
 
 /* ---------- pages ---------- */
@@ -7185,7 +7187,7 @@ G.bysrc=function(){var l=srcs(),t=sum(l,'t');return page('Income by source',l.le
 G.onesrc=function(id){var l=incIn().filter(function(e){return String(getSource(e.src).id)===id;});return page(E(sName(id)),'<div class="x-hd" style="padding-bottom:4px"><div class="x-big in">'+g(sum(l))+'</div><div class="x-sb">'+pn(l.length,'payment')+(PER['in']==='lifetime'?', all time':' '+PN[PER['in']])+'</div></div>'+l.slice(0,LIM).map(incRow).join('')+(l.length>LIM?'<button class="x-go dk n"'+a('more')+'>Show more</button>':''),pdb('in'));};
 /* same as dragging a goal onto the one above it */
 function moveUp(id,test){var l=act('sav'),k=l.findIndex(function(o){return String(o.id)===String(id);}),keep=savOrder.slice();if(k<1)return false;var f=savOrder.indexOf(l[k].id),t=savOrder.indexOf(l[k-1].id);savOrder.splice(f,1);savOrder.splice(t,0,l[k].id);var ok=act('sav').findIndex(function(o){return String(o.id)===String(id);})<k;if(test||!ok)savOrder=keep;return ok;}
-function outRow(e){return li(lg(i(e.k==='wd'?'banknote':cIc(e.cat),20),e.k==='wd'?'#2F7FD6':cCol(byId(spendCats,e.cat)?e.cat:'other')),E(e.desc||cName(e.cat)),e.k==='wd'?E(e.s):E(cName(e.cat)),'-'+g(e.amount),e.k==='wd'?null:'ent',e.k==='wd'?null:e.id+'|'+e.date+'|'+e.amount,e.k==='wd'?'bl':'ou');}
+function outRow(e){var h=li(lg(i(e.k==='wd'?'banknote':cIc(e.cat),20),e.k==='wd'?'#2F7FD6':cCol(byId(spendCats,e.cat)?e.cat:'other')),E(e.desc||cName(e.cat)),e.k==='wd'?E(e.s):E(cName(e.cat)),'-'+g(e.amount),e.k==='wd'?null:'ent',e.k==='wd'?null:e.id+'|'+e.date+'|'+e.amount,e.k==='wd'?'bl':'ou');return e.k==='wd'?swp(h,'wd|'+e.id):e.auto?h:swp(h,'sp|'+e.id);}
 G.tx=function(){var o=outNow(),f=TXF,l=newest((f==='wd'?[]:o.l).concat(f==='out'?[]:o.wd));
   return page('All payments','<div class="x-fl">'+[['all','All'],['out','Spent'],['wd','Withdrawn']].map(function(x){return '<button class="'+(f===x[0]?'on':'')+'"'+a('txf',x[0])+'>'+x[1]+'</button>';}).join('')+'</div>'+(l.length?days(l,outRow,function(d){return g(sum(d));}):'<p class="x-nt e">Nothing here '+(PER.out==='lifetime'?'yet':PN[PER.out])+'.</p>'),pdb('out'));};
 G.ocat=function(v){var o=outNow(),l=newest(o.l.filter(function(e){return (byId(spendCats,e.cat)?e.cat:'other')===v;}));return page(E(cName(v)),'<div class="x-hd" style="padding-bottom:4px"><div class="x-big ou">'+g(sum(l))+'</div><div class="x-sb">'+pn(l.length,'payment')+(PER.out==='lifetime'?', all time':' '+PN[PER.out])+'</div></div>'+days(l,function(e){return li('',E(e.desc||cName(e.cat)),tmOf(e.id),'-'+g(e.amount),'ent',e.id+'|'+e.date+'|'+e.amount,'ou');},function(){return '';}),pdb('out'));};
@@ -7293,12 +7295,13 @@ H.share=function(s){if(!mOpen('logPickModal'))return null;return '<h2>Share '+g(
 H.num=function(k){var o={split:['Save share','How much of each income goes into savings, for a source with no split of its own.',splitPct,'%'],rate:['Daily target','How much you aim to put away each day.',dtRateToday(),''],plan:['Monthly budget','How much you plan to spend in a month.',monthlyPlan||'','']}[k];
   return '<h2>'+o[0]+'</h2><p>'+o[1]+'</p>'+(k==='split'?'<div class="x-am"><input id="cxNm" type="number" inputmode="numeric" value="'+o[2]+'" aria-label="Percent" data-enter="numsave" data-focus="1"><span>%</span></div>':amt('cxNm',o[2],'numsave'))+'<button class="x-go"'+a('numsave',k)+'>Save</button>';};
 H.sub=function(id){var s=byId(subs,id);if(!s)return null;var w=subWhen(s),d=s.deadline?deadlineDaysLeft(s.deadline):null,m=function(ic,t,ac,v,c){return '<button class="x-mi '+(c||'')+'"'+a(ac,v)+'>'+i(ic,21)+t+'</button>';};
-  return '<h2>'+E(s.name)+'</h2><p>'+g(s.amount)+' a month'+(s.cancelled?', cancelled':w[2]?', '+w[1].replace('Due today','due today').replace(' &nbsp;',', '):', '+w[0].charAt(0).toLowerCase()+w[0].slice(1))+'</p>'+(s.cancelled?m('refresh-cw','Start it again','sheet','subdate|'+id+'|reactivate')+m('trash-2','Delete','subdel',id,'red'):(d!==null&&d<=0?'<button class="x-go" style="margin:0 0 8px"'+a('sheet','subdate|'+id+'|renew')+'>I paid it, renew</button>':'')+m('pencil','Edit','form','edit|sub|'+id)+m('image',s.img?'Change picture':'Add picture','subpic',id)+(s.img?m('circle-minus','Remove picture','subpicrm',id):'')+m('circle-x','Cancel subscription','subcan',id)+m('trash-2','Delete','subdel',id,'red'));};
+  return '<h2>'+E(s.name)+'</h2><p>'+g(s.amount)+' a month'+(s.cancelled?', cancelled':w[2]?', '+w[1].replace('Due today','due today').replace(' &nbsp;',', '):', '+w[0].charAt(0).toLowerCase()+w[0].slice(1))+'</p>'+(s.cancelled?m('refresh-cw','Start it again','sheet','subdate|'+id+'|reactivate')+m('trash-2','Delete','subdel',id,'red'):(d!==null&&d<=0?'<button class="x-go" style="margin:0 0 8px"'+a('subnow',id)+'>Paid today, next on '+dsh(addMonthISO(TODAY,1,+TODAY.slice(8,10)))+'</button>'+m('calendar','Paid on another date','sheet','subdate|'+id+'|renew'):'')+m('pencil','Edit','form','edit|sub|'+id)+m('image',s.img?'Change picture':'Add picture','subpic',id)+(s.img?m('circle-minus','Remove picture','subpicrm',id):'')+m('circle-x','Cancel subscription','subcan',id)+m('trash-2','Delete','subdel',id,'red'));};
 H.subdate=function(v){var p=v.split('|'),s=byId(subs,p[0]);if(!s)return null;return '<h2>'+(p[1]==='renew'?'Renew ':'Start ')+E(s.name)+(p[1]==='renew'?'':' again')+'</h2><p>'+g(s.amount)+' is recorded as spent today.</p>'+fr('calendar','Next payment','<input id="cxSd" type="date" value="'+E(val('subDateInput'))+'">')+'<button class="x-go"'+a('subgo',v)+'>'+(p[1]==='renew'?'Renew it':'Start it again')+'</button>';};
 H.witem=function(v){var p=v.split('|'),x=p[1]?byId(wnData[p[0]],p[1]):null,k=p[0]||'needs';return '<h2>'+(x?'Edit item':'Add an item')+'</h2><input class="x-in" id="cxWn" placeholder="What is it?" aria-label="Item" value="'+E(x?x.name:'')+'"'+(x?'':' data-focus="1"')+'><input class="x-in" id="cxWp" type="number" inputmode="decimal" placeholder="Price in GH\u20b5 (optional)" aria-label="Price" value="'+(x&&x.price||'')+'" data-enter="wnsave">'+(x?'':'<div class="x-sg" id="cxWk" style="padding:12px 0 0"><button class="on"'+a('seg','needs')+'>Need</button><button'+a('seg','wants')+'>Want</button></div>')+'<button class="x-go"'+a('wnsave',v)+'>'+(x?'Save changes':'Add it')+'</button>';};
 H.item=function(v){var p=v.split('|'),x=byId(wnData[p[0]],p[1]);if(!x)return null;var m=function(ic,t,ac,vv,c){return '<button class="x-mi '+(c||'')+'"'+a(ac,vv)+'>'+i(ic,21)+t+'</button>';};return '<h2>'+E(x.name)+'</h2>'+(x.price>0&&!x.bought&&!x.pendingBuy?m('package','Save for it with a buy plan','form','item|buy|'+x.id):'')+m('pencil','Edit','sheet','witem|'+v)+m('trash-2','Delete','wndel',v,'red');};
 H.price=function(v){var p=v.split('|'),x=byId(wnData[p[0]],p[1]);if(!x)return null;return '<h2>How much did you pay?</h2><p>'+E(x.name)+'</p>'+amt('cxPp',null,'pricesave')+'<button class="x-go"'+a('pricesave',v)+'>Mark as bought</button>';};
 H.logo=function(id){return '<h2>'+E(sName(id))+'</h2><button class="x-mi"'+a('logoset',id)+'>'+i('image',21)+'Change logo</button><button class="x-mi red"'+a('logorm',id)+'>'+i('trash-2',21)+'Remove logo</button>';};
+H.how=function(){return '<h2>Install Finance Hub</h2><p>1. Tap the Chrome menu, the 3 dots at the top right.<br>2. Tap "Add to home screen" or "Install app".<br>3. Tap Install.</p><p class="x-nt">If it says "Open app", the old Finance Hub is still installed. Remove it from your home screen first, then try again.</p><button class="x-go dk t0"'+a('back')+'>Done</button>';};
 H.ask=function(){if(!ASK)return null;return '<h2>'+E(ASK.t)+'</h2><p>'+E(ASK.s||'')+'</p><button class="x-go t0 '+(ASK.c||'')+'"'+a('yes')+'>'+E(ASK.b)+'</button><button class="x-go dk t0"'+a('back')+'>Cancel</button>';};
 H.week=function(){var w=budgetWeek(),l=w.allow-w.spent;return '<h2>This week</h2><p>'+dsh(w.from)+' to '+dsh(w.to)+'</p>'+nf('Spent',g(w.spent),'ou')+(w.plan>0?nf('Set for this week',g(w.allow))+nf(l<0?'Over by':'Left',g(Math.abs(l)),l<0?'ou':'in')+bar(w.allow>0?w.spent/w.allow*100:0,'spend'):'<p class="x-nt">Set a monthly budget to see what is left for the week.</p>')+'<div style="height:6px"></div>';};
 H.menu=function(v){var p=String(v).split('|'),s=p[0],o=null,x;
@@ -7357,7 +7360,18 @@ document.addEventListener('click',function(e){if(!VTC||e.target!==RT)return;VTC=
 function way(k){return !lastK||SWP?'':LT!==TAB?(ORD.indexOf(TAB)>ORD.indexOf(LT)?'tr':'tl'):!P&&!LP?'tf':!P?'pb':!LP||depth>=lastD?'pf':'pb';}
 function put(el,h){var old={};el.querySelectorAll('img').forEach(function(m){(old[m.src]=old[m.src]||[]).push(m);});var d=el===V&&PB[h];if(d)delete PB[h];else{d=document.createElement('div');d.innerHTML=h;}
   d.querySelectorAll('img').forEach(function(m){var o=(old[m.src]&&old[m.src].shift())||(PR[m.src]&&!PR[m.src].isConnected&&!PR[m.src].parentNode?PR[m.src]:null);if(o){o.setAttribute('style',m.getAttribute('style')||'');m.replaceWith(o);m=o;}soft(m);});
-  var f=document.createDocumentFragment();while(d.firstChild)f.appendChild(d.firstChild);el.replaceChildren(f);}
+  dwrap(d);var f=document.createDocumentFragment();while(d.firstChild)f.appendChild(d.firstChild);el.replaceChildren(f);}
+function dword(v){if(!v)return 'Pick a date';if(v===TODAY)return 'Today, '+dsh(v);if(v===addDaysISO(TODAY,1))return 'Tomorrow, '+dsh(v);if(v===addDaysISO(TODAY,-1))return 'Yesterday, '+dsh(v);var d=D8(v);return isNaN(d)?v:DN[d.getDay()]+', '+dsh(v);}
+function dwrap(root){root.querySelectorAll('input[type=date]:not(.x-dd)').forEach(function(n){var w=document.createElement('span');w.className='x-dw'+(n.classList.contains('x-in')?' x-in':'');n.parentNode.insertBefore(w,n);w.innerHTML='<b>'+E(dword(n.value))+'</b>';n.classList.remove('x-in');n.classList.add('x-dd');w.appendChild(n);});}
+['input','change'].forEach(function(k){document.addEventListener(k,function(e){var n=e.target;if(n&&n.classList&&n.classList.contains('x-dd')){var b=n.parentNode.querySelector('b');if(b)b.textContent=dword(n.value);}},true);});
+var SWX=null,SWO=null;
+function swClose(w){w=w||SWO;if(!w)return;w.style.setProperty('--sx','0px');w.classList.remove('op');if(SWO===w)SWO=null;}
+document.addEventListener('pointerdown',function(e){var w=e.target.closest&&e.target.closest('.x-sw');if(!w||HOLD||(e.pointerType==='mouse'&&e.button!==0))return;if(SWO&&SWO!==w)swClose();SWX={w:w,x:e.clientX,y:e.clientY,dx:0,on:0,id:e.pointerId,open:w.classList.contains('op')?-84:0};},{passive:true});
+document.addEventListener('pointermove',function(e){if(!SWX||e.pointerId!==SWX.id)return;var dx=e.clientX-SWX.x,dy=e.clientY-SWX.y;if(!SWX.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){SWX=null;return;}if(Math.abs(dx)<10)return;if(dx>0&&!SWX.open){SWX=null;return;}SWX.on=1;SWX.w.classList.add('mv');try{SWX.w.setPointerCapture(e.pointerId);}catch(x){}}var t=SWX.open+dx;if(t>0)t=t*.2;if(t<-120)t=-120+(t+120)*.25;SWX.dx=t;SWX.w.style.setProperty('--sx',t+'px');},{passive:true});
+function swEnd(e){if(!SWX||(e&&e.pointerId!==SWX.id))return;var s=SWX;SWX=null;s.w.classList.remove('mv');if(!s.on)return;s.w._sw=Date.now();if(s.dx<-42){s.w.style.setProperty('--sx','-84px');s.w.classList.add('op');SWO=s.w;}else swClose(s.w);}
+document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
+document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('.x-sw');if(w&&w._sw&&Date.now()-w._sw<400&&!e.target.closest('.x-u')){e.stopPropagation();e.preventDefault();return;}if(SWO&&!(w===SWO&&e.target.closest('.x-u')))swClose();},true);
+document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.x-sw'))e.preventDefault();});
 function draw(){q=0;flush();LG=srcLogosGet();var h=null,k=TAB+(SUB[TAB]||'');
   if(P){h=G[P.k]?G[P.k](P.v==null?'':String(P.v)):null;if(h==null){P=null;try{history.replaceState(st(),'');}catch(e){}}else k+='/'+P.k+(P.v||'');}
   if(h==null)h=T[TAB]();
@@ -7431,6 +7445,8 @@ function need(v,t){if(!(v>0)){showToast(t||'Type the amount first');return true;
 function buyIt(k,x){wnTab=k;wnToggleBought(x.id);}
 function doneSheet(t){var b=S.querySelector('.x-sh .x-go:not(.dk)');if(b)green(b,t);hold(STILL?450:760,function(){shut();R();});}
 var A={undo:undoNow,back:function(){if(Date.now()-BKG<400)return;BKG=Date.now();history.back();},find:function(){FQ='';go('find');},first:function(){var b=FQ&&V.querySelector('#cxQr [data-a]');if(b)b.click();else document.activeElement.blur();},tab:toTab,sub:function(v){SUB[TAB]=v;fresh=1;scr={};repl();},menu:function(v){sheet('menu',v);},more:function(){LIM+=120;R();},
+  swdel:function(v){var p=two(v),id=p[1];swClose();if(p[0]==='in'){var e=byId(incomeData.entries,id);if(e)can('Payment deleted',function(){yes(function(){deleteIncome(e.id);});});}else if(p[0]==='wd'){can('Withdrawal deleted',function(){yes(function(){wdDel(id);});});setTimeout(kill,120);}else{var x=byId(spendData.entries,id);if(x)can('Spending deleted',function(){yes(function(){deleteSpendEntry(x.id);});});}R();},
+  subnow:function(id){var s=byId(subs,id);if(!s)return;openSubDate(s.id,'renew');var nx=addMonthISO(TODAY,1,+TODAY.slice(8,10));fill('subDateInput',nx);can(s.name+' paid, next on '+dsh(nx),confirmSubDate);doneSheet('Paid');},
   sheet:function(v){var p=two(v);if(p[0]==='log')PK=null;if(p[0]==='subdate'){var z=p[1].split('|');openSubDate(byId(subs,z[0]).id,z[1]);}sheet(p[0],p[1]);},
   page:function(v){var p=two(v);if(p[0]==='catadd'){CATIC='';FM={mn:''};}if(p[0]==='tx')TXF='all';go(p[0],p[1]);},
   form:function(v){openForm(v);go('form',v);},
@@ -7482,7 +7498,7 @@ var A={undo:undoNow,back:function(){if(Date.now()-BKG<400)return;BKG=Date.now();
   caticon:function(v){CATIC=v;R();},catsave:function(){var n=val('cxCn').trim();if(!n){showToast('Type a name first');return;}openCatModal();fill('catModalName',n);catModalSelEmoji=CATIC;catModalSelColor=CAT_COLORS[Math.floor(Math.random()*CAT_COLORS.length)];saveCatModal();FM=null;back(1);},
   catdel:function(id){var c=byId(spendCats,id);if(c)ask('Delete '+c.label+'?','Spending already in it is kept.','Delete',function(){deleteCat(c.id);},{u:c.label+' deleted',c:'bad',n:P&&P.k==='bcat'?2:1});},
   logo:function(id){LG[id]?sheet('logo',id):srcLogoPick(id);},logoset:function(id){yes(function(){srcLogoPick(id);});shut();},logorm:function(id){can('Logo removed',function(){var o=srcLogosGet();delete o[id];srcLogosSet(o);});shut();},
-  bk:function(){if(Date.now()-BKT<1500)return;BKT=Date.now();exportData();R();},restore:function(){triggerImport();},install:function(){window.v21InstallGo();},
+  bk:function(){if(Date.now()-BKT<1500)return;BKT=Date.now();exportData();R();},restore:function(){ask('Restore a backup?','Everything in the app is replaced by the backup file you pick next.','Pick the file',function(){window.__cxYes=Date.now();triggerImport();});},install:function(){window._fhInstall?window.v21InstallGo():sheet('how','install');},
   avatar:function(){var p='';try{p=localStorage.getItem('pfhub_profile_photo_v1');}catch(e){}p?sheet('menu','avatar'):window.v21PickPhoto();},pickav:function(){window.v21PickPhoto();shut();},rmav:function(){ask('Remove your picture?','','Remove',function(){window.v21RemovePhoto();},{u:'Picture removed'});},
   oldlook:function(){ask('Go back to the look before?','Your money records stay the same. You can come back from Settings, App style.','Go back to it',null,{then:function(){window.v270Look(0);}});},
   reset:function(){ask('Are you sure?','All Finance Hub data will be gone. This cannot be undone unless you have a backup file.','Yes, delete everything',null,{c:'bad',then:doFinanceReset});},
@@ -7509,7 +7525,7 @@ B.addEventListener('input',function(e){var t=e.target,k=t.id;if(t.dataset.keep&&
   else if(k==='cxSp'||k==='cxSb'){var r=Math.round(100-(nval('cxSp')||0)-(nval('cxSb')||0)),y=document.getElementById('cxSy');y.textContent=r<0?'Too much: save and business are over 100%':'You get '+r+'%';y.className='x-nt'+(r<0?' ou':'');}
   else if(k==='cxHq'){histF.q=t.value;histF.n=150;hl();}});
 
-var KIT={ver:'30.0',pre:'pfhub_',mine:function(k){return k.indexOf('pfhub_')===0;},forms:/^(form|src|merge|comb|catadd|clr)$/,day:function(){return new Date().toISOString().slice(0,10)!==TODAY;},
+var KIT={ver:'31.0',pre:'pfhub_',mine:function(k){return k.indexOf('pfhub_')===0;},forms:/^(form|src|merge|comb|catadd|clr)$/,day:function(){return new Date().toISOString().slice(0,10)!==TODAY;},
  get:function(){return {a:DAILY_DEBT,b:DAILY_SAV,c:archiveData,d:debtGoals,e:goalOrder,f:state,g:savGoals,h:savOrder,i:buyPlans,j:dailyTarget,k:incomeData,l:sources,m:splitPct,n:catIn,o:dest,p:sentData,q:wnData,r:spendCats,s:spendData,t:budgets,u:subs,v:subOrder,w:monthlyPlan,x:wdData,y:incSav,z:histData};},
  set:function(o){DAILY_DEBT=o.a;DAILY_SAV=o.b;archiveData=o.c;debtGoals=o.d;goalOrder=o.e;state=o.f;savGoals=o.g;savOrder=o.h;buyPlans=o.i;dailyTarget=o.j;incomeData=o.k;sources=o.l;splitPct=o.m;catIn=o.n;dest=o.o;sentData=o.p;wnData=o.q;spendCats=o.r;spendData=o.s;budgets=o.t;subs=o.u;subOrder=o.v;monthlyPlan=o.w;wdData=o.x;incSav=o.y;histData=o.z;}};
 /* ---------- the same in all of Philip's apps: Undo, done animation, new version by itself, pull down to refresh ---------- */
